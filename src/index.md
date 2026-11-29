@@ -1,5 +1,18 @@
-# 招聘数据分析报告
+# 招聘岗位数据分析报告
 
+> **数据来源**：BOSS直聘（2022年数据分析岗位）  
+> **数据规模**：原始数据 N=949 条，清洗后 N=894 条  
+> **分析工具**：Power BI / Observable Plot  
+> **核心指标定义**：招聘年薪中位数 = 薪资区间下限与上限的平均值 × 薪月数。代表企业愿意给出的预算中位水平，非实际员工薪酬。  
+> **分析边界说明**：本报告基于静态截面数据，结论仅反映该样本期内的市场特征。
+
+本报告旨在探究数据分析岗位的**市场需求、薪资水平与技能偏好**。通过对样本数据的多维拆解，我们得出以下三大核心结论：
+
+- **市场需求**：北上广深杭机会均等，互联网与电商是基本盘。
+- **薪资真相**：10-20万是主流，5年经验是薪资跃升关键点，学历非核心门槛。
+- **技能方向**：SQL与Python是刚需敲门砖，游戏/互金/大厂提供更高溢价。
+
+---
 <!-- 全局样式设置：居中、背景色、卡片式图表 -->
 <style>
   /* 整体网页最大宽度和背景 */
@@ -22,6 +35,23 @@
   svg { font-family: system-ui, -apple-system, sans-serif; }
   h1, h2 { text-align: center; color: #1f2937; }
   h2 { margin-top: 3rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+  /* 优化开头的引用块样式 */
+  blockquote {
+    background-color: #ffffff !important;
+    border-left: 5px solid #3b82f6 !important;
+    color: #4b5563 !important;
+    padding: 1.5rem 2rem !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    margin: 2rem 0;
+  }
+  blockquote p {
+    margin-bottom: 0.8rem;
+    line-height: 1.6;
+  }
+  blockquote strong {
+    color: #1f2937;
+  }
 </style>
 
 ## 市场大盘：城市分布
