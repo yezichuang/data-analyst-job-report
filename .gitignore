@@ -2,3 +2,13 @@
 /dist/
 node_modules/
 yarn-error.log
+# 大体积原始数据，不上传 GitHub
+src/data/2021-xiamen-positions/2021-xiamen-positions.CSV
+src/data/2021-xiamen-positions/handle_-2021-xiamen-positions.csv
+*.CSV
+
+# 本地环境与缓存
+.venv/
+node_modules/
+.observablehq/cache/
+dist/
