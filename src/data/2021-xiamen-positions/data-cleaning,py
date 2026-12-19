@@ -1,0 +1,144 @@
+import pandas as pd
+import re
+import os
+current_dir = os.path.dirname(os.path.abspath(__file__))
+csv_path = os.path.join(current_dir,'2021-xiamen-positions.csv')
+data = pd.read_csv(csv_path)
+
+#===显示===
+pd.set_option('display.max_columns',None)
+pd.set_option('display.width',None)
+pd.set_option('display.max_colwidth',None)
+
+# print(data.head())
+# print(data.isnull().sum())
+
+#===数据清洗===
+data = data.drop_duplicates()
+data = data.reset_index(drop=True)
+
+#print('招聘人数原始列：',data['招聘人数'].unique())
+data['招聘人数'] = data['招聘人数'].fillna('1')
+data['招聘人数'] = data['招聘人数'].replace('若干',3)
+data['招聘人数'] = data['招聘人数'].astype(int)
+
+#print('年龄原始列',data['年龄'].unique())
+data['年龄'] = data['年龄'].fillna('不限').astype(str).str.replace('岁至', '-',regex=False).str.replace('岁','',regex=False)
+data[['最小年龄','最大年龄']] = data['年龄'].str.extract(r'(\d+)(?:-(\d+))?')
+data['最小年龄'] = pd.to_numeric(data['最小年龄'],errors='coerce').astype('Int64')
+data['最大年龄'] = pd.to_numeric(data['最大年龄'],errors='coerce').astype('Int64')
+
+#print('语言要求原始列: ',data['语言'].unique())
+data['语言'] = data['语言'].fillna('不限').astype(str).str.split('水平').str[0]
+data['语言'].replace('其他','不限')
+
+#print('薪资原始列：',data['薪资'].unique())
+data['薪资'] = data['薪资'].apply(lambda x: x.replace('参考月薪: ','') if '参考月薪: 'in str(x) else x)
+data['薪资'] = data['薪资'].apply(lambda x: x.split('-', 1)[0] if '-' in str(x) else x )
+data['薪资'].fillna('0')
+
+##data.fillna('其他')
+
+def jobage_clean(x):
+    if x in ["应届生", "不限"]:
+        return x
+
+    # 优先匹配阿拉伯数字，如：5年
+    m_digit = re.search(r"(\d+)年", x)
+    if m_digit:
+        return f"{m_digit.group(1)}年"
+
+    # 中文经验匹配
+    digit_map = {
+        "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
+        "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
+        "十一": 11, "十二": 12, "十三": 13, "十四": 14, "十五": 15,
+        "十六": 16, "两": 2
+    }
+    m_cn = re.search(r"(十一|十二|十三|十四|十五|十六|一|二|三|四|五|六|七|八|九|十|两)年", x)
+    if m_cn:
+        cn_str = m_cn.group(1)
+        num = digit_map.get(cn_str)
+        if num is not None:
+            return f"{num}年"
+
+    return "其它工作经验"
+
+data['工作年限'].unique()
+data['工作年限'] = data['工作年限'].apply(jobage_clean)
+
+#print(data['性别'].unique())
+data['性别'].replace('无', '不限')
+
+#print(data['职位类型'].unique())
+#data['职位类型'].replace('毕业生见习', '实习', inplace=True)
+
+#print(data['学历'].unique())
+data['学历'] = data['学历'].apply(lambda x: x[:2])
+
+def company_type_clean(x):
+    # 空值兜底
+    if pd.isna(x):
+        return "未知"
+    s = str(x)
+    if len(s) > 100 or '其他' in s:
+        return '其他'
+    elif re.search(r'私营|民营', s):
+        return '民营/私营'
+    elif re.search(r'外资|外企代表处', s):
+        return '外资'
+    elif re.search(r'合资', s):
+        return '合资'
+    return s
+
+data['公司类型'] = data['公司类型'].apply(company_type_clean)
+
+def industry_clean(x):
+    if pd.isna(x):
+        return '未知'
+    s = str(x)
+    if len(s) > 100  or '其他' in s:
+        return '其他'
+    industry_map = {
+        r'IT互联网': '互联网|计算机|网络游戏', '房地产': '房地产', '电子技术': '电子技术', '建筑': '建筑|装潢',
+        r'教育培训': '教育|培训', '批发零售': '批发|零售', '金融': '金融|银行|保险', '住宿餐饮': '餐饮|酒店|食品',
+        r'农林牧渔': '农|林|牧|渔', '影视文娱': '影视|媒体|艺术|广告|公关|办公|娱乐', '医疗保健': '医疗|美容|制药',
+        r'物流运输': '物流|运输', '电信通信': '电信|通信', '生活服务': '人力|中介'
+    }
+    for industry, keyword in industry_map.items():
+        if re.findall(keyword, s):
+            return industry
+    return s.split('、')[0].replace('/', '')
+
+#print(data['行业'].unique())
+data['行业'] = data['行业'].apply(industry_clean)
+
+#print(data['工作时间'].unique())
+def parse_daily_hour(x):
+    if pd.isna(x):
+        return 0
+    s = str(x)
+    if '小时' in s:
+        return s.split('小时')[0]
+    return 0
+
+def parse_week(x):
+    if pd.isna(x):
+        return 0
+    s = str(x)
+    if '周' in s:
+        lst = re.findall(r'\S*周', s)
+        return lst[0] if lst else 0
+    return 0
+
+def extract_skill(x):
+    if pd.isna(x):
+        return ""
+    s = str(x)
+    return '、'.join(re.findall(r'[a-zA-Z]+', s))
+
+data['每日工作时间'] = data['工作时间'].apply(parse_daily_hour)
+data['每周工作时间'] = data['工作时间'].apply(parse_week)
+data['技能'] = data['岗位要求'].apply(extract_skill)
+
+data.to_csv(r'.\src\data\2021-xiamen-positions\handle_-2021-xiamen-positions.csv', index=False, encoding='utf-8-sig')
