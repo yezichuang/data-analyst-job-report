@@ -4,8 +4,8 @@ export default {
   title: "叶子的数据分析作品集",
 pages: [
   { name: "🏠 首页", path: "/" },
-  { name: "📊 数分招聘岗位分析", path: "/2022-BSGSH-data-analysis-position" },
-  { name: "📍 厦门岗位招聘分析", path: "/2021-xiamen-positions" }
+  { name: "📊 一线城市数据分析岗位分析", path: "/2022-BSGSH-data-analysis-position" },
+  { name: "📍 厦门及周边岗位招聘分析", path: "/2021-xiamen-positions" }
 ],
 pager: false,
 toc: {

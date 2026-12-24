@@ -82,7 +82,7 @@
   <!-- 项目 1：招聘数据分析报告 -->
   <a class="card" href="/2022-BSGSH-data-analysis-position">
     <span class="card-tag">SQL · Python · Power BI</span>
-    <div class="card-title">近千条数据分析岗位招聘分析（北上广深杭）</div>
+    <div class="card-title">一线城市数据分析岗位分析</div>
     <div class="card-desc">
       基于 949 条清洗后的招聘数据，多维拆解城市、经验、学历、行业与技能需求，发现 5 年经验是薪资分水岭，SQL/Python 为高薪敲门砖。
     </div>
@@ -92,7 +92,7 @@
   <!-- 项目 2：厦门岗位数据分析 -->
   <a class="card" href="/2021-xiamen-positions">
     <span class="card-tag">Python · Observable Plot</span>
-    <div class="card-title">十万条厦门岗位招聘数据分析</div>
+    <div class="card-title">厦门及周边岗位招聘分析</div>
     <div class="card-desc">
       聚焦厦门本地招聘市场，分析行业分布、月薪区间、学历溢价及技能热词，为求职者和教育机构提供本地化参考。
     </div>
